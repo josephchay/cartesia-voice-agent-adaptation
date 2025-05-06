@@ -140,7 +140,7 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
               onConnect(roomState === ConnectionState.Disconnected);
             }}
           >
-            Disconnect
+            End conversation
           </Button>
           <MicrophoneButton localMultibandVolume={localMultibandVolume} />
           <Button

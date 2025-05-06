@@ -18,7 +18,7 @@ export const Header = ({ logo, title, height }: PlaygroundHeader) => {
     >
       <div className="flex flex-col md:flex-row md:items-center md:gap-3 md:basis-2/3">
         <div className="flex md:basis-1/2">
-          Linguify
+          LINGUIFY
           {/* <a href="https://www.cartesia.ai" target="_blank">
             
           </a> */}
