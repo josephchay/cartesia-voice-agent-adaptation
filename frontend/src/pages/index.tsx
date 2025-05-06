@@ -26,7 +26,7 @@ export function HomeInner() {
   } | null>(null);
   const { shouldConnect, wsUrl, token, connect, disconnect } = useConnection();
 
-  const title = "Voice Agent Conversational AI Chatbot";
+  const title = "Intelligent Voice Agent Conversational AI Chatbot";
   const description =
     "Welcome to our AI-powered assistant! Here, you can ask questions and receive instant answers. Our advanced AI technology is designed to provide you with accurate and relevant information in real-time. Whether you're looking for help with a specific topic or just want to chat, our assistant is here to assist you. Start your conversation now!";
 

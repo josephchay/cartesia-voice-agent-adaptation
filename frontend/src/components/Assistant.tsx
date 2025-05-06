@@ -17,7 +17,8 @@ import { ConnectionState, LocalParticipant, Track } from "livekit-client";
 import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "./button/Button";
 import { MicrophoneButton } from "./MicrophoneButton";
-import { MenuSVG } from "./ui/icons";
+import { MenuSVG, TranscriptSVG } from "./ui/icons";
+import { TranscriptPanel } from "./TranscriptPanel";
 
 export interface AssistantProps {
   title?: string;
@@ -35,6 +36,12 @@ export interface Voice {
   embedding: number[];
 }
 
+export type Message = {
+  role: "user" | "assistant";
+  content: string;
+  timestamp?: Date;
+};
+
 const headerHeight = 56;
 const mobileWindowWidth = 768;
 const desktopBarWidth = 72;
@@ -51,6 +58,8 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
   const { localParticipant } = useLocalParticipant();
   const [currentVoiceId, setCurrentVoiceId] = useState<string>("");
   const [showVoices, setShowVoices] = useState(true);
+  const [showTranscript, setShowTranscript] = useState(true);
+  const [messages, setMessages] = useState<Message[]>([]);
   const windowSize = useWindowResize();
   const {
     agent: agentParticipant,
@@ -64,8 +73,24 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
   const roomState = useConnectionState();
   const tracks = useTracks();
 
+  // Method to add a new message to the transcript
+  const addMessage = useCallback(
+    (role: "user" | "assistant", content: string) => {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role,
+          content,
+          timestamp: new Date(),
+        },
+      ]);
+    },
+    []
+  );
+
   useEffect(() => {
     setShowVoices(windowSize.width >= mobileWindowWidth);
+    setShowTranscript(windowSize.width >= mobileWindowWidth);
     setIsMobile(windowSize.width < mobileWindowWidth);
   }, [windowSize]);
 
@@ -81,6 +106,29 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
       setVoices(JSON.parse(agentAttributes.voices));
     }
   }, [agentAttributes?.voices]);
+
+  // Capture agent speech for transcript
+  useEffect(() => {
+    if ((agentState as string) === "stopped_speaking" && agentAudioTrack) {
+      // This would typically connect to the actual transcription
+      // In a real implementation, you would get this from the STT engine
+      const agentText = agentAttributes?.lastResponse;
+      if (agentText && typeof agentText === "string") {
+        addMessage("assistant", agentText);
+      }
+    }
+  }, [agentState, agentAudioTrack, agentAttributes, addMessage]);
+
+  // Capture user speech for transcript
+  useEffect(() => {
+    if (
+      localParticipant?.attributes?.lastTranscript &&
+      typeof localParticipant.attributes.lastTranscript === "string"
+    ) {
+      const transcript = localParticipant.attributes.lastTranscript;
+      addMessage("user", transcript);
+    }
+  }, [localParticipant?.attributes?.lastTranscript, addMessage]);
 
   const subscribedVolumes = useMultibandTrackVolume(
     agentAudioTrack?.publication.track,
@@ -109,28 +157,15 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
     [localParticipant, setCurrentVoiceId]
   );
 
-  const audioTileContent = useMemo(() => {
-    const conversationToolbar = (
+  const conversationToolbar = useMemo(() => {
+    return (
       <div className="fixed z-50 md:absolute left-1/2 bottom-4 md:bottom-auto md:top-1/2 -translate-y-1/2 -translate-x-1/2">
         <motion.div
           className="flex gap-3"
-          initial={{
-            opacity: 0,
-            y: 25,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          exit={{
-            opacity: 0,
-            y: 25,
-          }}
-          transition={{
-            type: "spring",
-            stiffness: 260,
-            damping: 20,
-          }}
+          initial={{ opacity: 0, y: 25 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 25 }}
+          transition={{ type: "spring", stiffness: 260, damping: 20 }}
         >
           <Button
             state="destructive"
@@ -140,9 +175,18 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
               onConnect(roomState === ConnectionState.Disconnected);
             }}
           >
-            End conversation
+            Disconnect
           </Button>
           <MicrophoneButton localMultibandVolume={localMultibandVolume} />
+          <Button
+            state="secondary"
+            size="medium"
+            onClick={() => {
+              setShowTranscript(!showTranscript);
+            }}
+          >
+            <TranscriptSVG />
+          </Button>
           <Button
             state="secondary"
             size="medium"
@@ -155,6 +199,9 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
         </motion.div>
       </div>
     );
+  }, [showVoices, showTranscript, roomState, localMultibandVolume, onConnect]);
+
+  const audioTileContent = useMemo(() => {
     const isLoading =
       roomState === ConnectionState.Connecting ||
       (!agentAudioTrack && roomState === ConnectionState.Connected);
@@ -162,23 +209,10 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
       <div className="fixed bottom-2 md:bottom-auto md:absolute left-1/2 md:top-1/2 -translate-y-1/2 -translate-x-1/2 w-11/12 md:w-auto text-center">
         <motion.div
           className="flex gap-3"
-          initial={{
-            opacity: 0,
-            y: 50,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          exit={{
-            opacity: 0,
-            y: 50,
-          }}
-          transition={{
-            type: "spring",
-            stiffness: 260,
-            damping: 20,
-          }}
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 50 }}
+          transition={{ type: "spring", stiffness: 260, damping: 20 }}
         >
           <Button
             state="primary"
@@ -286,26 +320,56 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
         className={`flex grow w-full selection:bg-cyan-900`}
         style={{ height: `calc(100% - ${headerHeight}px)` }}
       >
-        <div className="flex-col grow basis-1/2 gap-4 h-full md:flex">
+        {/* Left panel for conversation transcript */}
+        <Tile
+          padding={false}
+          className={`h-full w-full basis-1/4 items-start overflow-y-auto max-w-[320px] border-r border-white/20 ${
+            showTranscript ? "md:flex" : "hidden"
+          }`}
+          childrenClassName="h-full grow items-start"
+        >
+          <TranscriptPanel messages={messages} />
+        </Tile>
+
+        {/* Main content area */}
+        <div className="flex-col grow gap-4 h-full md:flex">
           <Tile
-            title="ASSISTANT"
             className="w-full h-full grow"
             childrenClassName="justify-center"
           >
             {audioTileContent}
           </Tile>
         </div>
+
+        {/* Right panel for voice selection */}
         <Tile
           padding={false}
-          className={`h-full w-full basis-1/4 items-start overflow-y-auto hidden max-w-[480px] border-l border-white/20 ${
-            showVoices ? "md:flex" : "md:hidden"
+          className={`h-full w-full basis-1/4 items-start overflow-y-auto max-w-[320px] border-l border-white/20 ${
+            showVoices ? "md:flex" : "hidden"
           }`}
           childrenClassName="h-full grow items-start"
         >
           {voiceSelectionPanel}
         </Tile>
+
+        {/* Mobile transcript panel overlay */}
         <div
-          className={`bg-white/80 backdrop-blur-lg absolute w-full items-start transition-all duration-100 md:hidden ${
+          className={`bg-black/90 backdrop-blur-lg absolute w-full items-start transition-all duration-100 z-40 md:hidden ${
+            showTranscript ? "translate-x-0" : "-translate-x-full"
+          }`}
+          style={{ height: `calc(100% - ${headerHeight}px)` }}
+        >
+          <div className="overflow-y-scroll h-full w-full">
+            <div className="pb-32">
+              <TranscriptPanel messages={messages} />
+            </div>
+          </div>
+          <div className="pointer-events-none absolute z-10 bottom-0 w-full h-64 bg-gradient-to-t from-black to-transparent"></div>
+        </div>
+
+        {/* Mobile voice panel overlay */}
+        <div
+          className={`bg-black/90 backdrop-blur-lg absolute w-full items-start transition-all duration-100 z-30 md:hidden ${
             showVoices ? "translate-x-0" : "translate-x-full"
           }`}
           style={{ height: `calc(100% - ${headerHeight}px)` }}
@@ -313,7 +377,7 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
           <div className="overflow-y-scroll h-full w-full">
             <div className="pb-32">{voiceSelectionPanel}</div>
           </div>
-          <div className="pointer-events-none absolute z-10 bottom-0 w-full h-64 bg-gradient-to-t from-white to-transparent"></div>
+          <div className="pointer-events-none absolute z-10 bottom-0 w-full h-64 bg-gradient-to-t from-black to-transparent"></div>
         </div>
       </div>
     </>

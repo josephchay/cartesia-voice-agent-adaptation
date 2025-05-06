@@ -94,3 +94,20 @@ export const MenuSVG = () => (
     />
   </svg>
 );
+
+export const TranscriptSVG = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+  >
+    <path
+      d="M8 6H16M8 10H16M8 14H11M4 4H20V20H4V4Z"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="square"
+    />
+  </svg>
+);
