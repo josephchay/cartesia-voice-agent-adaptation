@@ -57,7 +57,7 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
   const [voices, setVoices] = useState<Voice[]>([]);
   const { localParticipant } = useLocalParticipant();
   const [currentVoiceId, setCurrentVoiceId] = useState<string>("");
-  const [showVoices, setShowVoices] = useState(true);
+  const [showVoices, setShowVoices] = useState(false);
   const [showTranscript, setShowTranscript] = useState(true);
   const [messages, setMessages] = useState<Message[]>([]);
   const windowSize = useWindowResize();
@@ -89,7 +89,7 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
   );
 
   useEffect(() => {
-    setShowVoices(windowSize.width >= mobileWindowWidth);
+    // setShowVoices(windowSize.width >= mobileWindowWidth);
     setShowTranscript(windowSize.width >= mobileWindowWidth);
     setIsMobile(windowSize.width < mobileWindowWidth);
   }, [windowSize]);
