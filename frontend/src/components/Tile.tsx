@@ -22,7 +22,7 @@ export const Tile: React.FC<TileProps> = ({
   const contentPadding = padding ? 4 : 0;
   return (
     <div
-      className={`flex flex-col text-black bg-${backgroundColor} ${className}`}
+      className={`flex flex-col text-black bg-${backgroundColor} ${className} no-scrollbar`}
     >
       <div
         className={`flex flex-col items-center grow w-full ${
