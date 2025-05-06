@@ -328,14 +328,21 @@ async def _forward_transcription(
     stt_stream: stt.SpeechStream,
     stt_forwarder: transcription.STTSegmentsForwarder,
 ):
-    """Forward the transcription and log the transcript in the console"""
+    """Forward only final transcriptions to avoid duplicates"""
+    last_text = ""
     async for ev in stt_stream:
-        stt_forwarder.update(ev)
-        if ev.type == stt.SpeechEventType.INTERIM_TRANSCRIPT:
+        # Only process and forward final transcripts
+        if ev.type == stt.SpeechEventType.FINAL_TRANSCRIPT:
+            # Avoid duplicates by checking if text has changed
+            current_text = ev.alternatives[0].text.strip()
+            if current_text and current_text != last_text:
+                last_text = current_text
+                print("\n")
+                print(" -> ", last_text)
+                stt_forwarder.update(ev)
+        # Optionally log interim transcripts without forwarding them
+        elif ev.type == stt.SpeechEventType.INTERIM_TRANSCRIPT:
             print(ev.alternatives[0].text, end="")
-        elif ev.type == stt.SpeechEventType.FINAL_TRANSCRIPT:
-            print("\n")
-            print(" -> ", ev.alternatives[0].text)
 
 async def entrypoint(ctx: JobContext):
     # Initialize with general domain
@@ -369,22 +376,27 @@ async def entrypoint(ctx: JobContext):
 
     is_user_speaking = False
     is_agent_speaking = False
-    tasks = []  # Track async tasks for cleanup
+    transcription_tasks = []  # Track transcription tasks for cleanup
 
     # Set up transcription for agent's audio track
     async def setup_agent_transcription():
-        if hasattr(agent, "tts_track") and agent.tts_track:
-            stt_forwarder = transcription.STTSegmentsForwarder(
-                room=ctx.room, 
-                participant=ctx.room.local_participant,
-                track=agent.tts_track
-            )
+        if not hasattr(agent, "tts_track") or not agent.tts_track:
+            return
             
-            stt_stream = stt_engine.stream()
-            stt_task = asyncio.create_task(
-                _forward_transcription(stt_stream, stt_forwarder)
-            )
-            tasks.append(stt_task)
+        stt_forwarder = transcription.STTSegmentsForwarder(
+            room=ctx.room, 
+            participant=ctx.room.local_participant,
+            track=agent.tts_track
+        )
+        
+        stt_stream = stt_engine.stream()
+        forward_task = asyncio.create_task(
+            _forward_transcription(stt_stream, stt_forwarder)
+        )
+        transcription_tasks.append(forward_task)
+        
+        # Logic for capturing agent audio would go here
+        # This is handled internally by VoicePipelineAgent in most cases
 
     # Set up transcription for user's audio tracks
     @ctx.room.on("track_subscribed")
@@ -405,12 +417,12 @@ async def entrypoint(ctx: JobContext):
                 forward_task = asyncio.create_task(
                     _forward_transcription(stt_stream, stt_forwarder)
                 )
-                tasks.append(forward_task)
+                transcription_tasks.append(forward_task)
                 
                 async for ev in audio_stream:
                     stt_stream.push_frame(ev.frame)
                     
-            tasks.append(asyncio.create_task(transcribe_user_track()))
+            transcription_tasks.append(asyncio.create_task(transcribe_user_track()))
 
     @ctx.room.on("participant_attributes_changed")
     def on_participant_attributes_changed(
@@ -449,7 +461,7 @@ async def entrypoint(ctx: JobContext):
     await ctx.connect()
     
     # Start agent transcription after connection
-    tasks.append(asyncio.create_task(setup_agent_transcription()))
+    transcription_tasks.append(asyncio.create_task(setup_agent_transcription()))
 
     @agent.on("agent_started_speaking")
     def agent_started_speaking():
