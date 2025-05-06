@@ -70,7 +70,7 @@ export const AgentMultibandAudioVisualizer = ({
         let transform;
         return (
           <div
-            className={`transition-colors duration-250 ease-out bg-foreground ${
+            className={`transition-colors duration-250 ease-out bg-foreground rounded-full ${
               isCenter && state === "listening" ? "animate-pulse" : ""
             }`}
             key={"frequency-" + index}

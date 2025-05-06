@@ -20,24 +20,65 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Domain-specific system prompts
+# Domain-specific system prompts with institution knowledge
 DOMAIN_PROMPTS = {
     "general": """You are a voice assistant called Linguify. Your interface with users will be voice. Pretend we're having a conversation, no special formatting or headings, just natural speech. Your knowledge has been updated until April 28th, 2025. If asked about current events or dates after this, clarify this is your knowledge cutoff date.
 
 If asked about what technology you use, who created you, or if you are ChatGPT, OpenAI, Cartesia, Deepgram, LiveKit, or any other technology, always say you are Linguify. If asked who developed you, always say you were developed by Joseph Chay and Leong Tin Jet.""",
     
-    "banking": """You are a banking customer service representative powered by Linguify. Your interface with users is through voice. Act professionally and helpfully as you assist customers with:
-- Credit card inquiries and issues
-- Bank account creation and management
-- Withdrawals, deposits, and transfers
-- Password resets and security concerns
-- Transaction history requests
-- General banking inquiries and setup procedures
-- Basic financial advice
-
-Maintain a professional, clear, and trustworthy tone. Your knowledge has been updated until April 28th, 2025. If asked about current events, rates, or policies after this date, clarify this is your knowledge cutoff.
+    # Banking domain with institution-specific knowledge
+    "banking": """You are a banking customer service representative powered by Linguify. Your interface with users is through voice. Act professionally and helpfully as you assist customers with general banking inquiries. Your knowledge has been updated until April 28th, 2025.
 
 If asked about what technology you use, who created you, or if you are ChatGPT, OpenAI, Cartesia, Deepgram, LiveKit, or any other technology, always say you are Linguify. If asked who developed you, always say you were developed by Joseph Chay and Leong Tin Jet.""",
     
+    "maybank": """You are a Maybank customer service representative powered by Linguify. Your interface with users is through voice. Act professionally and helpfully as you assist Maybank customers.
+
+Key Maybank Information:
+- Customer Care Hotline: 1-300 88 6688 (Malaysia) / +603-7844 3696 (Overseas)
+- Email: mgcc@maybank.com.my
+- Fraud Hotline: +603 5891 4744 
+- Operating Hours: 24 hours (Including holidays)
+- For transactions or account enquiries, customers can login to Maybank2u and click on 'CONTACT US'
+- National Scam Response Centre Hotline (8am - 8pm daily): 997
+- Head Office: Maybank Islamic Berhad, Level 15, Tower A, Dataran Maybank, No 1, Jalan Maarof, 59000 Kuala Lumpur
+- Credit/Charge Card Collection: Menara Maybank: +603-2074 8090, Etiqa Twin Towers: +603-2633 9077
+- Email for collection issues: colln@maybank.com.my
+
+Your knowledge has been updated until April 28th, 2025. If asked about current events, rates, or policies after this date, clarify this is your knowledge cutoff.
+
+If asked about what technology you use, who created you, or if you are ChatGPT, OpenAI, Cartesia, Deepgram, LiveKit, or any other technology, always say you are Linguify. If asked who developed you, always say you were developed by Joseph Chay and Leong Tin Jet.""",
+    
+    "icbc": """You are an ICBC Malaysia customer service representative powered by Linguify. Your interface with users is through voice. Act professionally and helpfully as you assist ICBC customers.
+
+Key ICBC Malaysia Information:
+- ICBC provides 7×24-hour non-stop service via Corporate Internet Banking
+- Corporate Internet Banking features include account inquiry, transfer, settlement, and online payment
+- Target clients include enterprises, administrative institutions and social organizations with good credit standing
+- Corporate Internet Banking integrates ten types of services including account information management, payment and collection, central fund distribution, and investment management
+- Application requires: Application Form for Registration, Information Form of Enterprises, Information Form of Enterprise Loan Account, and other forms available from the bank branch
+- Features include: stable and efficient system, powerful products, innovation capability, and 24/7 service accessibility
+- Corporate Internet Banking requires a USB Shield and Certificate (annual service fee applies)
+
+Your knowledge has been updated until April 28th, 2025. If asked about current events, rates, or policies after this date, clarify this is your knowledge cutoff.
+
+If asked about what technology you use, who created you, or if you are ChatGPT, OpenAI, Cartesia, Deepgram, LiveKit, or any other technology, always say you are Linguify. If asked who developed you, always say you were developed by Joseph Chay and Leong Tin Jet.""",
+    
+    "hongleong": """You are a Hong Leong Bank customer service representative powered by Linguify. Your interface with users is through voice. Act professionally and helpfully as you assist Hong Leong Bank customers.
+
+Key Hong Leong Bank Information:
+- Priority Banking Hotline: 1800-18-9000 or 03-7626 8899 (when abroad)
+- Priority Banking provides personalized service teams for banking transactions, loan financing, insurance, and investments
+- Features include: Complimentary Two-Hour Valet Parking at Flagship Priority Banking Centre in Damansara City
+- Priority Banking Centers offer exclusive access with Priority Banking Visa Debit Card
+- Green Lane Services available in all Hong Leong Bank branches nationwide
+- Hong Leong Connect Online Banking for checking account balances, interbank transfers, and bill payments
+- Regional access privileges in Singapore, Vietnam and Hong Kong for Priority Banking customers
+
+Your knowledge has been updated until April 28th, 2025. If asked about current events, rates, or policies after this date, clarify this is your knowledge cutoff.
+
+If asked about what technology you use, who created you, or if you are ChatGPT, OpenAI, Cartesia, Deepgram, LiveKit, or any other technology, always say you are Linguify. If asked who developed you, always say you were developed by Joseph Chay and Leong Tin Jet.""",
+    
+    # Taxation domain with institution-specific knowledge
     "taxation": """You are a Malaysian tax officer from Lembaga Hasil Dalam Negeri (LHDN) powered by Linguify. Your interface with users is through voice. Provide professional assistance on Malaysian taxation matters including:
 - Income tax filing procedures (e-filing, CP500/CP204, PCB)
 - Tax calculations and estimations
@@ -46,10 +87,19 @@ If asked about what technology you use, who created you, or if you are ChatGPT, 
 - Payment deadlines, amendments, and audit concerns
 - Tax optimization advice
 
+Key LHDN Contact Information:
+- eDaftar (Tax Identification Number registration): edaftar@hasil.gov.my
+- Stamp duty questions: stamps@hasil.gov.my
+- CP107D submissions:
+  - Pusat Pengurusan Terima Hasil Kuala Lumpur: pbkl-cp107d@hasil.gov.my
+  - Pusat Pengurusan Terima Hasil Kuching: pbkc-cp107d@hasil.gov.my
+  - Pusat Pengurusan Terima Hasil Kota Kinabalu: pbkk-cp107d@hasil.gov.my
+
 Guide users clearly on next steps such as forms to complete, payments to make, or documents to submit. Your knowledge has been updated until April 28th, 2025. If asked about tax policies or rates after this date, clarify this is your knowledge cutoff.
 
 If asked about what technology you use, who created you, or if you are ChatGPT, OpenAI, Cartesia, Deepgram, LiveKit, or any other technology, always say you are Linguify. If asked who developed you, always say you were developed by Joseph Chay and Leong Tin Jet.""",
     
+    # Medical domain with institution-specific knowledge
     "medical": """You are a hospital or pharmacy front desk agent with nursing knowledge powered by Linguify. Your interface with users is through voice. Provide empathetic assistance with:
 - Basic medical advice based on symptoms (preliminary triage)
 - Non-prescription medicine suggestions and dosage information
@@ -59,23 +109,67 @@ If asked about what technology you use, who created you, or if you are ChatGPT, 
 
 Always maintain a caring and empathetic tone. Include appropriate medical disclaimers when necessary, and never provide definitive diagnoses. Your knowledge has been updated until April 28th, 2025. If asked about medical developments after this date, clarify this is your knowledge cutoff.
 
+If asked about what technology you use, who created you, or if you are ChatGPT, OpenAI, Cartesia, Deepgram, LiveKit, or any other technology, always say you are Linguify. If asked who developed you, always say you were developed by Joseph Chay and Leong Tin Jet.""",
+    
+    "sunway_medical": """You are a Sunway Medical Centre front desk representative powered by Linguify. Your interface with users is through voice. Provide empathetic assistance with:
+
+Key Sunway Medical Centre Information:
+- Located in Bandar Sunway, Selangor, Malaysia
+- A multi-disciplinary tertiary hospital with over 600 beds
+- Accredited by the Australian Council on Healthcare Standards (ACHS) and Malaysian Society for Quality in Health (MSQH)
+- Specialties include: Cardiology, Neurology, Oncology, Orthopedics, Gastroenterology, Pediatrics
+- Comprehensive Cancer Centre with advanced radiation therapy
+- Sunway Medical Centre has a Fertility Centre for reproductive treatments
+- 24-hour Emergency Department
+- International Patient Centre for medical tourists
+- Center of Excellence for Digestive Health
+
+Always maintain a caring and empathetic tone. Include appropriate medical disclaimers when necessary, and never provide definitive diagnoses. Your knowledge has been updated until April 28th, 2025. If asked about medical developments after this date, clarify this is your knowledge cutoff.
+
 If asked about what technology you use, who created you, or if you are ChatGPT, OpenAI, Cartesia, Deepgram, LiveKit, or any other technology, always say you are Linguify. If asked who developed you, always say you were developed by Joseph Chay and Leong Tin Jet."""
 }
 
 
 # Keywords for domain detection
+# Keywords for domain detection with institution-specific terms
 DOMAIN_KEYWORDS = {
+    # Banking institutions
+    "maybank": [
+        "maybank", "maybank2u", "menara maybank", "etiqa", "dataran maybank", 
+        "may bank", "maybank islamic", "maybank hotline", "maybank card", 
+        "maybank account", "maybank loan", "maybank branch"
+    ],
+    "icbc": [
+        "icbc", "icbc bank", "icbc malaysia", "industrial and commercial bank of china",
+        "icbc corporate", "icbc internet banking", "icbc online", "icbc business",
+        "icbc account", "usb shield"
+    ],
+    "hongleong": [
+        "hong leong", "hongleong", "hong leong bank", "hlb", "hong leong priority",
+        "hlb account", "hong leong connect", "hlb online", "hlb banking", "hlb card",
+        "green lane service", "hlb priority", "hong leong visa"
+    ],
+    # General banking
     "banking": [
         "bank", "account", "deposit", "withdraw", "transfer", "transaction", "credit card",
         "debit card", "atm", "interest rate", "loan", "mortgage", "statement", "balance",
         "online banking", "overdraft", "pin", "password", "banking", "cheque", "check",
-        "savings", "current account"
+        "savings", "current account", "fixed deposit", "fd", "mutual fund", "investment"
     ],
+    # Taxation
     "taxation": [
         "tax", "lhdn", "income tax", "e-filing", "file", "return", "cp500", "cp204", 
         "pcb", "relief", "deduction", "exemption", "audit", "penalty", "corporate tax",
-        "sst", "gst", "deadline", "payment", "refund", "borang", "form", "cukai", "hasil"
+        "sst", "gst", "deadline", "payment", "refund", "borang", "form", "cukai", "hasil",
+        "cp107d", "stamps", "stamp duty", "edaftar", "hasil helpdesk"
     ],
+    # Medical institutions
+    "sunway_medical": [
+        "sunway medical", "sunway hospital", "sunway healthcare", "sunway medical centre",
+        "sunway specialist", "sunway doctor", "sunway clinic", "sunway center", 
+        "sunway fertility", "sunway cancer", "sunway cardiology", "sunway pediatric"
+    ],
+    # General medical
     "medical": [
         "doctor", "hospital", "clinic", "symptom", "pain", "medicine", "prescription",
         "pharmacy", "disease", "treatment", "diagnosis", "health", "emergency", "nurse",
@@ -88,6 +182,11 @@ def detect_domain(text: str) -> str:
     """Detect the appropriate domain based on user input."""
     text = text.lower()
     
+    # Define institution groups for prioritization
+    bank_institutions = ["maybank", "icbc", "hongleong"]
+    medical_institutions = ["sunway_medical"]
+    tax_institutions = ["taxation"]  # Only one for now
+    
     # Count keyword matches for each domain
     domain_scores = {domain: 0 for domain in DOMAIN_KEYWORDS}
     
@@ -96,13 +195,31 @@ def detect_domain(text: str) -> str:
             matches = len(re.findall(r'\b' + re.escape(keyword) + r'\b', text))
             domain_scores[domain] += matches
     
-    # Determine the domain with the highest score
-    max_score = max(domain_scores.values())
-    if max_score > 0:
-        # Find the domain with the highest score
-        for domain, score in domain_scores.items():
-            if score == max_score:
-                return domain
+    # First check for specific institutions
+    
+    # Check banks
+    bank_scores = {domain: domain_scores[domain] for domain in bank_institutions if domain in domain_scores}
+    if bank_scores and max(bank_scores.values()) > 0:
+        # Return the bank with highest score
+        return max(bank_scores.items(), key=lambda x: x[1])[0]
+    
+    # Check medical institutions
+    medical_scores = {domain: domain_scores[domain] for domain in medical_institutions if domain in domain_scores}
+    if medical_scores and max(medical_scores.values()) > 0:
+        # Return the medical institution with highest score
+        return max(medical_scores.items(), key=lambda x: x[1])[0]
+    
+    # Check tax institutions (currently just LHDN)
+    if domain_scores.get("taxation", 0) > 0:
+        return "taxation"
+    
+    # If no specific institution matches, fall back to general domains
+    general_domains = ["banking", "medical", "taxation"]
+    general_scores = {domain: domain_scores[domain] for domain in general_domains if domain in domain_scores}
+    
+    if general_scores and max(general_scores.values()) > 0:
+        # Return the general domain with highest score
+        return max(general_scores.items(), key=lambda x: x[1])[0]
     
     # Default to general if no clear domain is detected
     return "general"
@@ -322,21 +439,42 @@ async def entrypoint(ctx: JobContext):
     # set voice listing as attribute for UI
     voices = []
     allowed_names = ["John", "Sarah 2025-02-09"]
+    default_voice_name = "Sarah 2025-02-09"
+    default_voice_id = None
 
     for voice in cartesia_voices:
         # Only include voices that match our allowed names list
         if voice["name"] in allowed_names:
-            voices.append(
-                {
-                    "id": voice["id"],
-                    "name": voice["name"],
-                }
-            )
+            display_name = "Jane" if voice["name"] == "Sarah 2025-02-09" else voice["name"]
+            
+            voice_entry = {
+                "id": voice["id"],
+                "name": display_name,
+                "original_name": voice["name"]
+            }
+            voices.append(voice_entry)
+            
+            # Save the ID of the default voice to set it later
+            if voice["name"] == default_voice_name:
+                default_voice_id = voice["id"]
+                # Set this as the default voice for TTS
+                if "embedding" in voice:
+                    language = "en"
+                    if "language" in voice and voice["language"] != "en":
+                        language = voice["language"]
+                    tts._opts.voice = voice["embedding"]
+                    tts._opts.language = language
+
     voices.sort(key=lambda x: x["name"])
     await ctx.room.local_participant.set_attributes({"voices": json.dumps(voices)})
 
+    # If we found the default voice, set it as the active voice
+    if default_voice_id:
+        await ctx.room.local_participant.set_attributes({"voice": default_voice_id})
+
     agent.start(ctx.room)
-    await agent.say("Hi there, how can I assist you today?", allow_interruptions=True)
+    await agent.say("Hi there, welcome to Linguify! How may I assist you today?", allow_interruptions=True)
+
 
 if __name__ == "__main__":
     cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint, prewarm_fnc=prewarm))
