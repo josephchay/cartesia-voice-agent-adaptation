@@ -1,4 +1,11 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useMaybeRoomContext } from "@livekit/components-react";
+import {
+  TranscriptionSegment,
+  Participant,
+  TrackPublication,
+  RoomEvent,
+} from "livekit-client";
 
 export type Message = {
   role: "user" | "assistant";
@@ -8,13 +15,53 @@ export type Message = {
 
 interface TranscriptPanelProps {
   messages: Message[];
+  setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 }
 
-export function TranscriptPanel({ messages }: TranscriptPanelProps) {
+export function TranscriptPanel({
+  messages,
+  setMessages,
+}: TranscriptPanelProps) {
+  const room = useMaybeRoomContext();
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
 
+  // Handle LiveKit transcription events
+  useEffect(() => {
+    if (!room) {
+      return;
+    }
+
+    const updateTranscriptions = (
+      segments: TranscriptionSegment[],
+      participant?: Participant,
+      publication?: TrackPublication
+    ) => {
+      for (const segment of segments) {
+        // Only process final transcripts to avoid duplicates
+        if (segment.final) {
+          // Determine if this is from the agent or user
+          const isAgent = participant?.identity.startsWith("agent");
+
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: isAgent ? "assistant" : "user",
+              content: segment.text,
+              timestamp: new Date(),
+            },
+          ]);
+        }
+      }
+    };
+
+    room.on(RoomEvent.TranscriptionReceived, updateTranscriptions);
+    return () => {
+      room.off(RoomEvent.TranscriptionReceived, updateTranscriptions);
+    };
+  }, [room, setMessages]);
+
   // Auto-scroll to bottom when new messages arrive
-  React.useEffect(() => {
+  useEffect(() => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }

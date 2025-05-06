@@ -328,7 +328,7 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
           }`}
           childrenClassName="h-full grow items-start"
         >
-          <TranscriptPanel messages={messages} />
+          <TranscriptPanel messages={messages} setMessages={setMessages} />
         </Tile>
 
         {/* Main content area */}
@@ -361,7 +361,7 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
         >
           <div className="overflow-y-scroll h-full w-full">
             <div className="pb-32">
-              <TranscriptPanel messages={messages} />
+              <TranscriptPanel messages={messages} setMessages={setMessages} />
             </div>
           </div>
           <div className="pointer-events-none absolute z-10 bottom-0 w-full h-64 bg-gradient-to-t from-black to-transparent"></div>

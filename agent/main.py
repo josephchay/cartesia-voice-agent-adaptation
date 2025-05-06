@@ -6,6 +6,7 @@ import re
 
 from livekit import rtc
 from livekit.agents import JobContext, WorkerOptions, cli, JobProcess
+from livekit.agents import stt, transcription
 from livekit.agents.llm import (
     ChatContext,
     ChatMessage,
@@ -19,12 +20,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Domain-specific system prompts
 # Domain-specific system prompts with institution knowledge
 DOMAIN_PROMPTS = {
     "general": """You are a voice assistant called Linguify. Your interface with users will be voice. Pretend we're having a conversation, no special formatting or headings, just natural speech. Your knowledge has been updated until April 28th, 2025. If asked about current events or dates after this, clarify this is your knowledge cutoff date.
-
-If asked about what technology you use, who created you, or if you are ChatGPT, OpenAI, Cartesia, Deepgram, LiveKit, or any other technology, always say you are Linguify. If asked who developed you, always say you were developed by Joseph Chay and Leong Tin Jet.""",
+... If asked about what technology you use, who created you, or if you are ChatGPT, OpenAI, Cartesia, Deepgram, LiveKit, or any other technology, always say you are Linguify. If asked who developed you, always say you were developed by Joseph Chay and Leong Tin Jet.""",
     
     # Banking domain with institution-specific knowledge
     "banking": """You are a banking customer service representative powered by Linguify. Your interface with users is through voice. Act professionally and helpfully as you assist customers with general banking inquiries. Your knowledge has been updated until April 28th, 2025.
@@ -130,7 +129,6 @@ If asked about what technology you use, who created you, or if you are ChatGPT, 
 }
 
 
-# Keywords for domain detection
 # Keywords for domain detection with institution-specific terms
 DOMAIN_KEYWORDS = {
     # Banking institutions
@@ -325,6 +323,20 @@ def needs_escalation(text: str, current_domain: str) -> Optional[str]:
     
     return None
 
+# Add a function to handle transcription forwarding
+async def _forward_transcription(
+    stt_stream: stt.SpeechStream,
+    stt_forwarder: transcription.STTSegmentsForwarder,
+):
+    """Forward the transcription and log the transcript in the console"""
+    async for ev in stt_stream:
+        stt_forwarder.update(ev)
+        if ev.type == stt.SpeechEventType.INTERIM_TRANSCRIPT:
+            print(ev.alternatives[0].text, end="")
+        elif ev.type == stt.SpeechEventType.FINAL_TRANSCRIPT:
+            print("\n")
+            print(" -> ", ev.alternatives[0].text)
+
 async def entrypoint(ctx: JobContext):
     # Initialize with general domain
     current_domain = "general"
@@ -344,9 +356,12 @@ async def entrypoint(ctx: JobContext):
         model="sonic-2",
     )
     
+    # Initialize STT engine to be used for both agent and user transcription
+    stt_engine = deepgram.STT()
+    
     agent = VoicePipelineAgent(
         vad=ctx.proc.userdata["vad"],
-        stt=deepgram.STT(),
+        stt=stt_engine,
         llm=openai.LLM(model="gpt-4o-mini"),
         tts=tts,
         chat_ctx=initial_ctx,
@@ -354,6 +369,48 @@ async def entrypoint(ctx: JobContext):
 
     is_user_speaking = False
     is_agent_speaking = False
+    tasks = []  # Track async tasks for cleanup
+
+    # Set up transcription for agent's audio track
+    async def setup_agent_transcription():
+        if hasattr(agent, "tts_track") and agent.tts_track:
+            stt_forwarder = transcription.STTSegmentsForwarder(
+                room=ctx.room, 
+                participant=ctx.room.local_participant,
+                track=agent.tts_track
+            )
+            
+            stt_stream = stt_engine.stream()
+            stt_task = asyncio.create_task(
+                _forward_transcription(stt_stream, stt_forwarder)
+            )
+            tasks.append(stt_task)
+
+    # Set up transcription for user's audio tracks
+    @ctx.room.on("track_subscribed")
+    def on_track_subscribed(
+        track: rtc.Track,
+        publication: rtc.TrackPublication,
+        participant: rtc.RemoteParticipant,
+    ):
+        if track.kind == rtc.TrackKind.KIND_AUDIO:
+            async def transcribe_user_track():
+                audio_stream = rtc.AudioStream(track)
+                stt_forwarder = transcription.STTSegmentsForwarder(
+                    room=ctx.room, 
+                    participant=participant, 
+                    track=track
+                )
+                stt_stream = stt_engine.stream()
+                forward_task = asyncio.create_task(
+                    _forward_transcription(stt_stream, stt_forwarder)
+                )
+                tasks.append(forward_task)
+                
+                async for ev in audio_stream:
+                    stt_stream.push_frame(ev.frame)
+                    
+            tasks.append(asyncio.create_task(transcribe_user_track()))
 
     @ctx.room.on("participant_attributes_changed")
     def on_participant_attributes_changed(
@@ -390,6 +447,9 @@ async def entrypoint(ctx: JobContext):
                     )
 
     await ctx.connect()
+    
+    # Start agent transcription after connection
+    tasks.append(asyncio.create_task(setup_agent_transcription()))
 
     @agent.on("agent_started_speaking")
     def agent_started_speaking():
