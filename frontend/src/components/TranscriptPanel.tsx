@@ -168,93 +168,93 @@ export function TranscriptPanel({
     }
   }, [messages]);
 
-  // Add some sample data if empty to test scrolling
-  useEffect(() => {
-    if (messages.length === 0) {
-      const sampleMessages = [
-        {
-          role: "assistant" as const,
-          content: "Hello! How can I help you today?",
-          timestamp: new Date(),
-        },
-        {
-          role: "user" as const,
-          content: "I have questions about income tax in Malaysia.",
-          timestamp: new Date(),
-        },
-        {
-          role: "assistant" as const,
-          content:
-            "I'd be happy to help with Malaysian income tax questions. What would you like to know?",
-          timestamp: new Date(),
-        },
-        {
-          role: "user" as const,
-          content: "When is the deadline for filing taxes?",
-          timestamp: new Date(),
-        },
-        {
-          role: "assistant" as const,
-          content:
-            "For the year of assessment 2025, individual taxpayers in Malaysia need to file their income tax returns by April 30th, 2025. However, if you're filing as a business or self-employed, your deadline would be June 30th, 2025.",
-          timestamp: new Date(),
-        },
-        {
-          role: "assistant" as const,
-          content:
-            "I'd be happy to help with Malaysian income tax questions. What would you like to know?",
-          timestamp: new Date(),
-        },
-        {
-          role: "user" as const,
-          content: "When is the deadline for filing taxes?",
-          timestamp: new Date(),
-        },
-        {
-          role: "assistant" as const,
-          content:
-            "For the year of assessment 2025, individual taxpayers in Malaysia need to file their income tax returns by April 30th, 2025. However, if you're filing as a business or self-employed, your deadline would be June 30th, 2025.",
-          timestamp: new Date(),
-        },
-        {
-          role: "assistant" as const,
-          content:
-            "I'd be happy to help with Malaysian income tax questions. What would you like to know?",
-          timestamp: new Date(),
-        },
-        {
-          role: "user" as const,
-          content: "When is the deadline for filing taxes?",
-          timestamp: new Date(),
-        },
-        {
-          role: "assistant" as const,
-          content:
-            "For the year of assessment 2025, individual taxpayers in Malaysia need to file their income tax returns by April 30th, 2025. However, if you're filing as a business or self-employed, your deadline would be June 30th, 2025.",
-          timestamp: new Date(),
-        },
-        {
-          role: "assistant" as const,
-          content:
-            "I'd be happy to help with Malaysian income tax questions. What would you like to know?",
-          timestamp: new Date(),
-        },
-        {
-          role: "user" as const,
-          content: "When is the deadline for filing taxes?",
-          timestamp: new Date(),
-        },
-        {
-          role: "assistant" as const,
-          content:
-            "For the year of assessment 2025, individual taxpayers in Malaysia need to file their income tax returns by April 30th, 2025. However, if you're filing as a business or self-employed, your deadline would be June 30th, 2025.",
-          timestamp: new Date(),
-        },
-      ];
+  //   // Add some sample data if empty to test scrolling
+  //   useEffect(() => {
+  //     if (messages.length === 0) {
+  //       const sampleMessages = [
+  //         {
+  //           role: "assistant" as const,
+  //           content: "Hello! How can I help you today?",
+  //           timestamp: new Date(),
+  //         },
+  //         {
+  //           role: "user" as const,
+  //           content: "I have questions about income tax in Malaysia.",
+  //           timestamp: new Date(),
+  //         },
+  //         {
+  //           role: "assistant" as const,
+  //           content:
+  //             "I'd be happy to help with Malaysian income tax questions. What would you like to know?",
+  //           timestamp: new Date(),
+  //         },
+  //         {
+  //           role: "user" as const,
+  //           content: "When is the deadline for filing taxes?",
+  //           timestamp: new Date(),
+  //         },
+  //         {
+  //           role: "assistant" as const,
+  //           content:
+  //             "For the year of assessment 2025, individual taxpayers in Malaysia need to file their income tax returns by April 30th, 2025. However, if you're filing as a business or self-employed, your deadline would be June 30th, 2025.",
+  //           timestamp: new Date(),
+  //         },
+  //         {
+  //           role: "assistant" as const,
+  //           content:
+  //             "I'd be happy to help with Malaysian income tax questions. What would you like to know?",
+  //           timestamp: new Date(),
+  //         },
+  //         {
+  //           role: "user" as const,
+  //           content: "When is the deadline for filing taxes?",
+  //           timestamp: new Date(),
+  //         },
+  //         {
+  //           role: "assistant" as const,
+  //           content:
+  //             "For the year of assessment 2025, individual taxpayers in Malaysia need to file their income tax returns by April 30th, 2025. However, if you're filing as a business or self-employed, your deadline would be June 30th, 2025.",
+  //           timestamp: new Date(),
+  //         },
+  //         {
+  //           role: "assistant" as const,
+  //           content:
+  //             "I'd be happy to help with Malaysian income tax questions. What would you like to know?",
+  //           timestamp: new Date(),
+  //         },
+  //         {
+  //           role: "user" as const,
+  //           content: "When is the deadline for filing taxes?",
+  //           timestamp: new Date(),
+  //         },
+  //         {
+  //           role: "assistant" as const,
+  //           content:
+  //             "For the year of assessment 2025, individual taxpayers in Malaysia need to file their income tax returns by April 30th, 2025. However, if you're filing as a business or self-employed, your deadline would be June 30th, 2025.",
+  //           timestamp: new Date(),
+  //         },
+  //         {
+  //           role: "assistant" as const,
+  //           content:
+  //             "I'd be happy to help with Malaysian income tax questions. What would you like to know?",
+  //           timestamp: new Date(),
+  //         },
+  //         {
+  //           role: "user" as const,
+  //           content: "When is the deadline for filing taxes?",
+  //           timestamp: new Date(),
+  //         },
+  //         {
+  //           role: "assistant" as const,
+  //           content:
+  //             "For the year of assessment 2025, individual taxpayers in Malaysia need to file their income tax returns by April 30th, 2025. However, if you're filing as a business or self-employed, your deadline would be June 30th, 2025.",
+  //           timestamp: new Date(),
+  //         },
+  //       ];
 
-      setMessages(sampleMessages);
-    }
-  }, [messages.length, setMessages]);
+  //       setMessages(sampleMessages);
+  //     }
+  //   }, [messages.length, setMessages]);
 
   // Function to handle PDF download
   const handleDownloadPDF = async () => {
