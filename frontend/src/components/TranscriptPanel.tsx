@@ -31,6 +31,16 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: "#666",
   },
+  messageHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 2,
+  },
+  timestamp: {
+    fontSize: 8,
+    color: "#666",
+  },
   messageContainer: {
     marginBottom: 10,
   },
@@ -64,11 +74,20 @@ const TranscriptDocument: React.FC<TranscriptDocumentProps> = ({
 
       {messages.map((message, index) => (
         <View key={index} style={styles.messageContainer}>
-          <Text
-            style={message.role === "user" ? styles.userLabel : styles.aiLabel}
-          >
-            {message.role === "user" ? "YOU" : "LINGUIFY"}
-          </Text>
+          <View style={styles.messageHeader}>
+            <Text
+              style={
+                message.role === "user" ? styles.userLabel : styles.aiLabel
+              }
+            >
+              {message.role === "user" ? "YOU" : "LINGUIFY"}
+            </Text>
+            {message.timestamp && (
+              <Text style={styles.timestamp}>
+                {message.timestamp.toLocaleTimeString()}
+              </Text>
+            )}
+          </View>
           <Text style={styles.messageContent}>{message.content}</Text>
         </View>
       ))}
@@ -301,13 +320,9 @@ export function TranscriptPanel({
         </div>
         <div className="px-4 py-2 overflow-y-auto no-scrollbar">
           <div className="flex flex-col gap-4">
-            {messages.length === 0 ? (
-              <div className="text-white/50 text-center py-4 italic">
-                Your conversation will appear here
-              </div>
-            ) : (
-              messages.map((message, index) => (
-                <div key={index} className="flex flex-col mb-4">
+            {messages.map((message, index) => (
+              <div key={index} className="flex flex-col mb-4">
+                <div className="flex justify-between items-center">
                   <div
                     className={`font-mono uppercase text-xs font-bold ${
                       message.role === "user"
@@ -317,12 +332,15 @@ export function TranscriptPanel({
                   >
                     {message.role === "user" ? "You" : "Linguify"}
                   </div>
-                  <div className="text-white text-sm mt-1">
-                    {message.content}
-                  </div>
+                  {message.timestamp && (
+                    <div className="text-white/60 text-xs">
+                      {message.timestamp.toLocaleTimeString()}
+                    </div>
+                  )}
                 </div>
-              ))
-            )}
+                <div className="text-white text-sm mt-1">{message.content}</div>
+              </div>
+            ))}
             <div ref={messagesEndRef} />
           </div>
         </div>
