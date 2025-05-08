@@ -311,15 +311,28 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
         style={{ height: `calc(100% - ${headerHeight}px)` }}
       >
         {/* Left panel for conversation transcript */}
-        <Tile
-          padding={false}
-          className={`h-full w-full basis-1/4 items-start overflow-y-auto max-w-[320px] border-r border-white/20 ${
-            showTranscript ? "md:flex" : "hidden"
-          }`}
-          childrenClassName="h-full grow items-start"
-        >
-          <TranscriptPanel messages={messages} setMessages={setMessages} />
-        </Tile>
+        <AnimatePresence>
+          {showTranscript && (
+            <motion.div
+              initial={{ x: -320, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: -320, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="h-full basis-1/4 max-w-[320px]"
+            >
+              <Tile
+                padding={false}
+                className="h-full w-full border-r border-white/20"
+                childrenClassName="h-full grow items-start"
+              >
+                <TranscriptPanel
+                  messages={messages}
+                  setMessages={setMessages}
+                />
+              </Tile>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Main content area */}
         <div className="flex-col grow gap-4 h-full md:flex">
@@ -332,43 +345,68 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
         </div>
 
         {/* Right panel for voice selection */}
-        <Tile
-          padding={false}
-          className={`h-full w-full basis-1/4 items-start overflow-y-auto max-w-[320px] border-l border-white/20 ${
-            showVoices ? "md:flex" : "hidden"
-          }`}
-          childrenClassName="h-full grow items-start"
-        >
-          {voiceSelectionPanel}
-        </Tile>
+        <AnimatePresence>
+          {showVoices && (
+            <motion.div
+              initial={{ x: 320, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: 320, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="h-full basis-1/4 max-w-[320px]"
+            >
+              <Tile
+                padding={false}
+                className="h-full w-full border-l border-white/20"
+                childrenClassName="h-full grow items-start"
+              >
+                {voiceSelectionPanel}
+              </Tile>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Mobile transcript panel overlay */}
-        <div
-          className={`bg-black/90 backdrop-blur-lg absolute w-full items-start transition-all duration-100 z-40 md:hidden ${
-            showTranscript ? "translate-x-0" : "-translate-x-full"
-          }`}
-          style={{ height: `calc(100% - ${headerHeight}px)` }}
-        >
-          <div className="overflow-y-scroll h-full w-full">
-            <div className="pb-32">
-              <TranscriptPanel messages={messages} setMessages={setMessages} />
-            </div>
-          </div>
-          <div className="pointer-events-none absolute z-10 bottom-0 w-full h-64 bg-gradient-to-t from-black to-transparent"></div>
-        </div>
+        <AnimatePresence>
+          {showTranscript && isMobile && (
+            <motion.div
+              initial={{ x: -windowSize.width, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: -windowSize.width, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="bg-black/90 backdrop-blur-lg absolute w-full items-start z-40 md:hidden"
+              style={{ height: `calc(100% - ${headerHeight}px)` }}
+            >
+              <div className="overflow-y-scroll h-full w-full">
+                <div className="pb-32">
+                  <TranscriptPanel
+                    messages={messages}
+                    setMessages={setMessages}
+                  />
+                </div>
+              </div>
+              <div className="pointer-events-none absolute z-10 bottom-0 w-full h-64 bg-gradient-to-t from-black to-transparent"></div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Mobile voice panel overlay */}
-        <div
-          className={`bg-black/90 backdrop-blur-lg absolute w-full items-start transition-all duration-100 z-30 md:hidden ${
-            showVoices ? "translate-x-0" : "translate-x-full"
-          }`}
-          style={{ height: `calc(100% - ${headerHeight}px)` }}
-        >
-          <div className="overflow-y-scroll h-full w-full">
-            <div className="pb-32">{voiceSelectionPanel}</div>
-          </div>
-          <div className="pointer-events-none absolute z-10 bottom-0 w-full h-64 bg-gradient-to-t from-black to-transparent"></div>
-        </div>
+        <AnimatePresence>
+          {showVoices && isMobile && (
+            <motion.div
+              initial={{ x: windowSize.width, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: windowSize.width, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="bg-black/90 backdrop-blur-lg absolute w-full items-start z-30 md:hidden"
+              style={{ height: `calc(100% - ${headerHeight}px)` }}
+            >
+              <div className="overflow-y-scroll h-full w-full">
+                <div className="pb-32">{voiceSelectionPanel}</div>
+              </div>
+              <div className="pointer-events-none absolute z-10 bottom-0 w-full h-64 bg-gradient-to-t from-black to-transparent"></div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </>
   );
