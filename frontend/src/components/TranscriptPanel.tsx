@@ -383,7 +383,11 @@ export function TranscriptPanel({
                     >
                       {message.role === "user" ? "You" : "Linguify"}
                     </div>
-                    {/* Rest of the message rendering code */}
+                    {message.timestamp && (
+                      <div className="text-gray-500 text-xs">
+                        {message.timestamp.toLocaleTimeString()}
+                      </div>
+                    )}
                   </div>
                   <div className="text-white text-sm mt-1">
                     {message.content}
