@@ -107,6 +107,12 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
     }
   }, [agentAttributes?.voices]);
 
+  useEffect(() => {
+    if (agentAttributes?.voice) {
+      setCurrentVoiceId(agentAttributes.voice);
+    }
+  }, [agentAttributes?.voice]);
+
   const subscribedVolumes = useMultibandTrackVolume(
     agentAudioTrack?.publication.track,
     barCount
@@ -267,7 +273,7 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
                     }}
                     className={`w-full text-left px-3 py-2 font-mono text-lg md:text-sm ${
                       voice.id === currentVoiceId
-                        ? "bg-foreground text-background"
+                        ? "bg-foreground text-background rounded-lg"
                         : "hover:bg-white/10"
                     }`}
                     key={voice.id}

@@ -26,9 +26,10 @@ export function HomeInner() {
   } | null>(null);
   const { shouldConnect, wsUrl, token, connect, disconnect } = useConnection();
 
-  const title = "Intelligent Voice Agent Conversational AI Chatbot";
+  const title = "Linguify";
   const description =
     "Welcome to our AI-powered assistant! Here, you can ask questions and receive instant answers. Our advanced AI technology is designed to provide you with accurate and relevant information in real-time. Whether you're looking for help with a specific topic or just want to chat, our assistant is here to assist you. Start your conversation now!";
+  const panelTitle = "Intelligent Voice Agent Conversational AI Chatbot";
 
   const handleConnect = useCallback(
     async (c: boolean) => {
@@ -66,7 +67,7 @@ export function HomeInner() {
         <meta name="apple-mobile-web-app-status-bar-style" content="black" />
         <meta property="og:image:width" content="1600" />
         <meta property="og:image:height" content="836" />
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" href="/logo.svg" />
       </Head>
       <main
         className={`relative flex overflow-x-hidden flex-col justify-center items-center h-full w-full bg-background repeating-square-background`}
@@ -100,7 +101,7 @@ export function HomeInner() {
           }}
         >
           <Assistant
-            title={title}
+            title={panelTitle}
             logo={<img src="/logo-with-brand.svg" alt="Linguify Logo" />}
             onConnect={handleConnect}
           />
