@@ -101,7 +101,7 @@ export function HomeInner() {
         >
           <Assistant
             title={title}
-            logo={<img src="/cartesia-logo.svg" alt="Cartesia logo" />}
+            logo={<img src="/logo-with-brand.svg" alt="Linguify Logo" />}
             onConnect={handleConnect}
           />
           <RoomAudioRenderer />

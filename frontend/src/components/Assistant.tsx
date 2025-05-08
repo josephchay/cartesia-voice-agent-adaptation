@@ -107,29 +107,6 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
     }
   }, [agentAttributes?.voices]);
 
-  // Capture agent speech for transcript
-  useEffect(() => {
-    if ((agentState as string) === "stopped_speaking" && agentAudioTrack) {
-      // This would typically connect to the actual transcription
-      // In a real implementation, you would get this from the STT engine
-      const agentText = agentAttributes?.lastResponse;
-      if (agentText && typeof agentText === "string") {
-        addMessage("assistant", agentText);
-      }
-    }
-  }, [agentState, agentAudioTrack, agentAttributes, addMessage]);
-
-  // Capture user speech for transcript
-  useEffect(() => {
-    if (
-      localParticipant?.attributes?.lastTranscript &&
-      typeof localParticipant.attributes.lastTranscript === "string"
-    ) {
-      const transcript = localParticipant.attributes.lastTranscript;
-      addMessage("user", transcript);
-    }
-  }, [localParticipant?.attributes?.lastTranscript, addMessage]);
-
   const subscribedVolumes = useMultibandTrackVolume(
     agentAudioTrack?.publication.track,
     barCount

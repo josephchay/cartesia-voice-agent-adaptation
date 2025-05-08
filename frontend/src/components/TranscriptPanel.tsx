@@ -99,7 +99,8 @@ export type Message = {
   role: "user" | "assistant";
   content: string;
   timestamp?: Date;
-  id?: string; // Add an ID to track unique messages
+  id?: string;
+  interim?: boolean;
 };
 
 interface TranscriptPanelProps {
@@ -123,54 +124,99 @@ export function TranscriptPanel({
       participant?: Participant,
       publication?: TrackPublication
     ) => {
-      // Process only final segments
-      const finalSegments = segments.filter((segment) => segment.final);
+      // Process all segments
+      segments.forEach((segment) => {
+        // Check if this is a final transcript or interim
+        const isFinal = segment.final;
+        const isAgent = participant?.identity.includes("agent");
+        const role = isAgent ? "assistant" : "user";
+        const text = segment.text || "";
 
-      if (finalSegments.length === 0) return;
+        if (!text) return;
 
-      // Determine if this is from the agent or user
-      const isAgent = participant?.identity.includes("agent");
+        setMessages((prevMessages) => {
+          const lastMessage =
+            prevMessages.length > 0
+              ? prevMessages[prevMessages.length - 1]
+              : null;
+          const isLastMessageInterim = lastMessage?.interim === true;
+          const isSameRole = lastMessage?.role === role;
 
-      // Use newest segment text as it's most complete
-      const latestSegment = finalSegments[finalSegments.length - 1];
+          // For interim transcripts
+          if (!isFinal) {
+            // If we already have an interim message from the same speaker, update it
+            if (isLastMessageInterim && isSameRole) {
+              const updatedMessages = [...prevMessages];
+              updatedMessages[updatedMessages.length - 1] = {
+                ...lastMessage,
+                content: text,
+                timestamp: new Date(),
+                interim: true,
+              };
+              return updatedMessages;
+            } else {
+              // Create a new interim message
+              return [
+                ...prevMessages,
+                {
+                  role,
+                  content: text,
+                  timestamp: new Date(),
+                  id: segment.id,
+                  interim: true,
+                },
+              ];
+            }
+          }
+          // For final transcripts
+          else {
+            // If the last message was interim from the same speaker, update it to final
+            if (isLastMessageInterim && isSameRole) {
+              const updatedMessages = [...prevMessages];
+              updatedMessages[updatedMessages.length - 1] = {
+                role,
+                content: text,
+                timestamp: new Date(),
+                id: segment.id,
+                interim: false,
+              };
+              return updatedMessages;
+            }
+            // Otherwise check if this might be a duplicate of an existing message
+            else if (lastMessage && isSameRole && !isLastMessageInterim) {
+              // Check for significant similarity (using a more robust check)
+              if (
+                Math.abs(lastMessage.content.length - text.length) < 10 ||
+                lastMessage.content.includes(text) ||
+                text.includes(lastMessage.content)
+              ) {
+                // Update with the longer/more complete text
+                const updatedMessages = [...prevMessages];
+                updatedMessages[updatedMessages.length - 1] = {
+                  ...lastMessage,
+                  content:
+                    text.length > lastMessage.content.length
+                      ? text
+                      : lastMessage.content,
+                  timestamp: new Date(),
+                };
+                return updatedMessages;
+              }
+            }
 
-      setMessages((prevMessages) => {
-        // Check if this appears to be a duplicate of the last message
-        const lastMessage =
-          prevMessages.length > 0
-            ? prevMessages[prevMessages.length - 1]
-            : null;
-
-        // If same role and very similar text, update the existing message
-        if (
-          lastMessage &&
-          lastMessage.role === (isAgent ? "assistant" : "user") &&
-          (lastMessage.content === latestSegment.text ||
-            lastMessage.content.includes(latestSegment.text) ||
-            latestSegment.text.includes(lastMessage.content))
-        ) {
-          // Update the existing message with the more complete text
-          const updatedMessages = [...prevMessages];
-          updatedMessages[updatedMessages.length - 1] = {
-            ...lastMessage,
-            content:
-              latestSegment.text.length > lastMessage.content.length
-                ? latestSegment.text
-                : lastMessage.content,
-          };
-          return updatedMessages;
-        }
-
-        // Otherwise, add as a new message
-        return [
-          ...prevMessages,
-          {
-            role: isAgent ? "assistant" : "user",
-            content: latestSegment.text,
-            timestamp: new Date(),
-            id: latestSegment.id,
-          },
-        ];
+            // Add as a new message if none of the above conditions match
+            return [
+              ...prevMessages,
+              {
+                role,
+                content: text,
+                timestamp: new Date(),
+                id: segment.id,
+                interim: false,
+              },
+            ];
+          }
+        });
       });
     };
 
@@ -320,27 +366,31 @@ export function TranscriptPanel({
         </div>
         <div className="px-4 py-2 overflow-y-auto no-scrollbar">
           <div className="flex flex-col gap-4">
-            {messages.map((message, index) => (
-              <div key={index} className="flex flex-col mb-4">
-                <div className="flex justify-between items-center">
-                  <div
-                    className={`font-mono uppercase text-xs font-bold ${
-                      message.role === "user"
-                        ? "text-cyan-400"
-                        : "text-green-400"
-                    }`}
-                  >
-                    {message.role === "user" ? "You" : "Linguify"}
-                  </div>
-                  {message.timestamp && (
-                    <div className="text-white/60 text-xs">
-                      {message.timestamp.toLocaleTimeString()}
-                    </div>
-                  )}
-                </div>
-                <div className="text-white text-sm mt-1">{message.content}</div>
+            {messages.length === 0 ? (
+              <div className="text-white/60 text-center py-8 italic">
+                Your conversations transcripts will appear here.
               </div>
-            ))}
+            ) : (
+              messages.map((message, index) => (
+                <div key={index} className="flex flex-col mb-4">
+                  <div className="flex justify-between items-center">
+                    <div
+                      className={`font-mono uppercase text-xs font-bold ${
+                        message.role === "user"
+                          ? "text-cyan-400"
+                          : "text-green-400"
+                      }`}
+                    >
+                      {message.role === "user" ? "You" : "Linguify"}
+                    </div>
+                    {/* Rest of the message rendering code */}
+                  </div>
+                  <div className="text-white text-sm mt-1">
+                    {message.content}
+                  </div>
+                </div>
+              ))
+            )}
             <div ref={messagesEndRef} />
           </div>
         </div>

@@ -39,7 +39,7 @@ export const Button: React.FC<ButtonProps> = ({
     <button
       className={`flex flex-row ${
         disabled ? "pointer-events-none" : ""
-      } ${size} font-mono uppercase ${buttonStyles} transition-all border ease-out duration-250 ${className}`}
+      } ${size} font-mono uppercase ${buttonStyles} transition-all border ease-out duration-250 ${className} rounded-lg`}
       {...allProps}
     >
       {children}

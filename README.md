@@ -1,12 +1,23 @@
-# Linguify Chatbot Voice Agent
+# Cartesia Voice Agent Example
 
-This is a demo of Linguify
+This is a demo of a LiveKit [Voice Pipeline Agent](https://docs.livekit.io/agents/voice-agent/voice-pipeline/) using [Cartesia](https://www.cartesia.ai/) and GPT-4o-mini.
 
-This includes a custom Next.js frontend and Python agent.
+The example includes a custom Next.js frontend and Python agent.
 
-## Live Demo
+## Overview
+
+Further developed from https://github.com/livekit-examples/cartesia-voice-agent at commit 177fa9225ebf8e08fdcd0ab1355a6af270ec359c
 
 ## Running the example
+
+### Prerequisites
+
+- Node.js
+- Python 3.9-3.12
+- LiveKit Cloud account (or OSS LiveKit server)
+- Cartesia API key (for speech synthesis)
+- OpenAI API key (for LLM)
+- Deepgram API key (for speech-to-text)
 
 ### Frontend
 
