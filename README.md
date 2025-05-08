@@ -29,6 +29,8 @@ Copy `.env.example` to `.env.local` and set the environment variables. Then run:
 
 ```bash
 cd frontend
+cp .env.example .env.local
+# Edit .env.local and update with your LiveKit credentials
 npm install
 npm run dev
 ```
@@ -39,6 +41,8 @@ Copy `.env.example` to `.env` and set the environment variables. Then run:
 
 ```bash
 cd agent
+cp .env.example .env
+# Edit .env and update with your LiveKit, Cartesia, OpenAI, and Deepgram credentials
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
