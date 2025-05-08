@@ -8,6 +8,10 @@ The example includes a custom Next.js frontend and Python agent.
 
 Further developed from https://github.com/livekit-examples/cartesia-voice-agent at commit 177fa9225ebf8e08fdcd0ab1355a6af270ec359c
 
+![thumbnail](assets/thumbnail.jpg)
+
+For a sample output transcript PDF, look at [sample-transcript.pdf](assets/sample-transcript.pdf)
+
 ## Running the example
 
 ### Prerequisites
