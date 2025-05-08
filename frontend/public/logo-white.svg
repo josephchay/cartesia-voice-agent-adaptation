@@ -1,0 +1,28 @@
+<svg width="107" height="24" viewBox="0 0 164 164" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g clip-path="url(#clip0_435_138)">
+    <!-- Vertical part of L -->
+    <rect y="0" width="27.3333" height="27.3333" fill="white"/>
+    
+    <rect x="27.3333" y="27.3333" width="27.3333" height="27.3333" fill="white"/>
+    
+    <rect y="54.6667" width="27.3333" height="27.3333" fill="white"/>
+    
+    <rect x="27.3333" y="82" width="27.3333" height="27.3333" fill="white"/>
+    
+    <!-- Horizontal part of L -->
+    <rect y="109.333" width="27.3333" height="27.3333" fill="white"/>
+    
+    <rect x="54.6667" y="109.333" width="27.3333" height="27.3333" fill="white"/>
+    
+    <rect x="109.333" y="109.333" width="27.3333" height="27.3333" fill="white"/>
+    
+    <rect x="27.3333" y="136.667" width="27.3333" height="27.3333" fill="white"/>
+    
+    <rect x="82" y="136.667" width="27.3333" height="27.3333" fill="white"/>
+  </g>
+  <defs>
+    <clipPath id="clip0_435_138">
+      <rect width="164" height="164" fill="white"/>
+    </clipPath>
+  </defs>
+</svg>

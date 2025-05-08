@@ -113,6 +113,13 @@ export default function Assistant({ title, logo, onConnect }: AssistantProps) {
     }
   }, [agentAttributes?.voice]);
 
+  // Close the voices panel when disconnected
+  useEffect(() => {
+    if (roomState === ConnectionState.Disconnected) {
+      setShowVoices(false);
+    }
+  }, [roomState]);
+
   const subscribedVolumes = useMultibandTrackVolume(
     agentAudioTrack?.publication.track,
     barCount
